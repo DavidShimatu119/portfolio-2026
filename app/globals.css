@@ -1,26 +1,181 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@source "../";
 
-@theme inline {
+/* 1. CONFIGURATION DES VARIANTES ET THÈMES */
+@variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-serif: var(--font-serif);
+  --font-mono: var(--font-mono);
+  --font-sans: var(--font-sans);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-accent: var(--accent);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* 2. PALETTE ORGANIQUE CLAIRE (Pierre & Safran) */
+:root {
+  --background: #f2f0ed; 
+  --foreground: #1a1c1b; 
+  --accent: #c27803;     
+  --grid-color: rgba(0, 0, 0, 0.08);
+}
+
+/* 3. PALETTE ORGANIQUE SOMBRE (Obsidienne & Cuivre) */
+.dark {
+  --background: #0d0f0e; 
+  --foreground: #e4e6e3; 
+  --accent: #f59e0b;     
+  --grid-color: rgba(255, 255, 255, 0.08);
+}
+
+/* 4. SYSTÈME GLOBAL & SMOOTH SCROLL */
+html {
+  /* Défilement fluide natif */
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  font-family: var(--font-sans), sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.4s ease, color 0.4s ease;
+  line-height: 1.4;
+}
+
+/* Correction du décalage des ancres (#projets) à cause de la Navbar fixe */
+section[id] {
+  scroll-margin-top: 5rem;
+}
+
+/* Grain organique en overlay */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: url("https://grainy-gradients.vercel.app/noise.svg");
+  opacity: 0.02;
+  pointer-events: none;
+  z-index: 50;
+}
+
+/* Typographie technique */
+h1, h2, h3 {
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: var(--background);
+}
+
+/* 5. CORRECTION SCROLLBAR (Syntaxes Webkit) */
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--grid-color);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+/* 6. UTILITAIRES DE GRILLE */
+.grid-border {
+  border-color: var(--grid-color);
+}
+
+/* Animation douce pour les changements d'opacité (images) */
+.grayscale {
+  transition: filter 0.7s ease, transform 1s ease;
+}
+
+
+/* À AJOUTER À LA FIN DE GLOBALS.CSS */
+
+/* --- CRT TERMINAL EFFECTS --- */
+
+/* 1. Animation du curseur clignotant */
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+.terminal-cursor {
+  animation: blink 1s step-end infinite;
+  display: inline-block;
+  width: 1ch;
+  height: 1.2em;
+  background-color: var(--accent); /* Utilise ta couleur Safran/Cuivre */
+  vertical-align: middle;
+  margin-left: 2px;
+}
+
+/* 2. Effet de scintillement léger sur tout le terminal */
+@keyframes crt-flicker {
+  0% { opacity: 0.99; }
+  5% { opacity: 0.95; }
+  10% { opacity: 0.99; }
+  15% { opacity: 0.97; }
+  20% { opacity: 0.99; }
+  /* Ajoute des variations aléatoires pour un effet plus réaliste */
+  30% { opacity: 0.98; }
+  50% { opacity: 0.99; }
+  70% { opacity: 0.96; }
+  100% { opacity: 0.99; }
+}
+
+.terminal-flicker {
+  animation: crt-flicker 0.1s infinite;
+  pointer-events: none; /* Ne bloque pas le clic */
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  z-index: 10;
+}
+
+/* 3. Lignes de balayage horizontales (Scanlines) */
+.terminal-scanlines {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 50%,
+    rgba(0, 0, 0, 0.05) 50%
+  );
+  background-size: 100% 4px; /* Hauteur des lignes */
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0.3; /* Ajuste l'intensité de l'effet */
+}
+
+/* 4. Effet de courbure de l'écran (très léger pour rester moderne) */
+.terminal-screen-curve {
+  position: relative;
+  overflow: hidden;
+}
+
+.terminal-screen-curve::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at center,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(0, 0, 0, 0.3) 100%
+  );
+  pointer-events: none;
+  z-index: 15;
+  opacity: 0.2; /* Ajuste la courbure et l'ombre */
 }
