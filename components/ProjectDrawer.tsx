@@ -1,32 +1,22 @@
 "use client";
 import { motion, AnimatePresence } from "framer-motion";
-import { siteConfig } from "@/data/config";
-
-interface Project {
-  id: number;
-  title: string;
-  category: string;
-  description: string;
-  longDescription: string;
-  tech: string[];
-  link?: string;
-  github?: string;
-}
+// On importe l'interface unique pour éviter les conflits de types
+import { Project } from "@/data/projects";
 
 interface ProjectDrawerProps {
   project: Project | null;
-  isOpen: boolean;
   onClose: () => void;
 }
 
-export default function ProjectDrawer({ project, isOpen, onClose }: ProjectDrawerProps) {
+export default function ProjectDrawer({ project, onClose }: ProjectDrawerProps) {
+  // Le drawer ne s'affiche que si un projet est sélectionné
   if (!project) return null;
 
   return (
     <AnimatePresence>
-      {isOpen && (
+      {project && (
         <>
-          {/* Overlay sombre en arrière-plan */}
+          {/* Overlay sombre */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -43,19 +33,19 @@ export default function ProjectDrawer({ project, isOpen, onClose }: ProjectDrawe
             transition={{ type: "spring", damping: 25, stiffness: 200 }}
             className="fixed right-0 top-0 h-full w-full md:w-[550px] bg-background border-l grid-border z-[150] shadow-2xl overflow-y-auto"
           >
-            {/* Effet Scanline subtil pour rester dans le thème */}
+            {/* Effet Scanline thématique */}
             <div className="absolute inset-0 pointer-events-none opacity-[0.03] terminal-scanlines" />
 
-            {/* Bouton de fermeture (Optimisé pour le pouce sur mobile) */}
+            {/* Bouton Close optimisé */}
             <button
               onClick={onClose}
-              className="absolute top-6 right-6 z-50 font-mono text-[10px] uppercase tracking-[0.2em] border grid-border px-4 py-2 hover:bg-accent hover:text-white transition-all"
+              className="absolute top-6 right-6 z-50 font-mono text-[10px] uppercase tracking-[0.2em] border grid-border px-4 py-2 hover:bg-accent hover:text-white transition-all bg-background"
             >
               [ Close_X ]
             </button>
 
             <div className="p-8 md:p-12 mt-16 md:mt-20 space-y-10 font-mono">
-              {/* Entête du projet */}
+              {/* En-tête */}
               <div className="space-y-4">
                 <div className="flex items-center gap-2 text-accent text-[10px] uppercase tracking-widest">
                   <span className="w-2 h-2 bg-accent rounded-full animate-pulse" />
@@ -66,7 +56,7 @@ export default function ProjectDrawer({ project, isOpen, onClose }: ProjectDrawe
                 </h2>
               </div>
 
-              {/* Tags Tech */}
+              {/* Technologies utilisées */}
               <div className="flex flex-wrap gap-2">
                 {project.tech.map((item, index) => (
                   <span 
@@ -78,15 +68,15 @@ export default function ProjectDrawer({ project, isOpen, onClose }: ProjectDrawe
                 ))}
               </div>
 
-              {/* Description longue */}
+              {/* Description détaillée (longDescription) */}
               <div className="space-y-6">
-                <div className="text-[10px] uppercase text-accent font-bold opacity-100">// Project_Brief</div>
+                <div className="text-[10px] uppercase text-accent font-bold">// Project_Brief</div>
                 <p className="text-sm md:text-base leading-relaxed opacity-80 font-sans">
                   {project.longDescription}
                 </p>
               </div>
 
-              {/* Liens d'action */}
+              {/* Actions / Liens */}
               <div className="pt-10 border-t grid-border flex flex-col gap-4">
                 {project.github && (
                   <a
@@ -99,7 +89,7 @@ export default function ProjectDrawer({ project, isOpen, onClose }: ProjectDrawe
                     <span className="group-hover:translate-x-1 transition-transform">→</span>
                   </a>
                 )}
-                {project.link && (
+                {project.link && project.link !== "#" && (
                   <a
                     href={project.link}
                     target="_blank"
@@ -112,7 +102,7 @@ export default function ProjectDrawer({ project, isOpen, onClose }: ProjectDrawe
                 )}
               </div>
 
-              {/* Pied de tiroir (Déco) */}
+              {/* Footer Déco */}
               <div className="pt-20 opacity-20 text-[8px] uppercase tracking-[0.5em] text-center">
                 Secure_Data_Access_Granted // {new Date().getFullYear()}
               </div>
